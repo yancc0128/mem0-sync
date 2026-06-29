@@ -1,7 +1,7 @@
 import os
 import sqlite3
 import uuid
-from contextlib import closing
+from contextlib import asynccontextmanager, closing
 from datetime import datetime, timezone
 from typing import Optional
 
@@ -12,7 +12,22 @@ from pydantic import BaseModel
 DATABASE_PATH = os.getenv("DATABASE_PATH", "./mem0.db")
 ADMIN_TOKEN = os.getenv("ADMIN_TOKEN", "")
 
-app = FastAPI(title="mem0-sync", version="1.0.0")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    with closing(connect()) as db:
+        db.execute(
+            "CREATE TABLE IF NOT EXISTS memories "
+            "(id TEXT PRIMARY KEY, user_token TEXT, content TEXT, created_at TEXT)"
+        )
+        db.execute(
+            "CREATE TABLE IF NOT EXISTS tokens "
+            "(user_token TEXT PRIMARY KEY, user_name TEXT, created_at TEXT)"
+        )
+        db.commit()
+    yield
+
+
+app = FastAPI(title="mem0-sync", version="1.0.0", lifespan=lifespan)
 
 
 class MemoryInput(BaseModel):
@@ -52,20 +67,6 @@ def require_admin(token: str = Depends(supplied_token)) -> str:
     if token != ADMIN_TOKEN:
         raise HTTPException(status_code=403, detail="Invalid admin token")
     return token
-
-
-@app.on_event("startup")
-def initialize_database() -> None:
-    with closing(connect()) as db:
-        db.execute(
-            "CREATE TABLE IF NOT EXISTS memories "
-            "(id TEXT PRIMARY KEY, user_token TEXT, content TEXT, created_at TEXT)"
-        )
-        db.execute(
-            "CREATE TABLE IF NOT EXISTS tokens "
-            "(user_token TEXT PRIMARY KEY, user_name TEXT, created_at TEXT)"
-        )
-        db.commit()
 
 
 @app.get("/v1/memory", response_class=PlainTextResponse)

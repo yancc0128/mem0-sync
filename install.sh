@@ -14,6 +14,8 @@ fi
 mkdir -p "$PLUGIN_DIR/skills" "$PLUGIN_DIR/hooks"
 cp "$SCRIPT_DIR/plugin.json" "$PLUGIN_DIR/"
 cp -R "$SCRIPT_DIR/skills/." "$PLUGIN_DIR/skills/"
+mkdir -p "$CLAUDE_DIR/skills"
+cp "$SCRIPT_DIR/skills/configure.md" "$SCRIPT_DIR/skills/forget.md" "$SCRIPT_DIR/skills/save.md" "$SCRIPT_DIR/skills/show.md" "$CLAUDE_DIR/skills/"
 cp -R "$SCRIPT_DIR/hooks/." "$PLUGIN_DIR/hooks/"
 chmod +x "$PLUGIN_DIR/hooks/"*.sh
 "$PLUGIN_DIR/hooks/setup-hooks.sh"

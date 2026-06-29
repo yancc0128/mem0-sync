@@ -35,3 +35,4 @@ echo $! > mem0-sync.pid
 echo "mem0-sync is running at http://0.0.0.0:8765"
 echo "ADMIN_TOKEN=$ADMIN_TOKEN"
 echo "PID=$(cat mem0-sync.pid); logs: $SCRIPT_DIR/mem0-sync.log"
+echo "Run stop.sh to stop the server"
