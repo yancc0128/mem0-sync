@@ -1,0 +1,9 @@
+{
+  "name": "mem0-sync",
+  "version": "1.0.0",
+  "description": "Cross-session memory sync for Claude Code",
+  "skills_dir": "skills",
+  "hooks": {
+    "UserPromptSubmit": "hooks/pull.sh"
+  }
+}
